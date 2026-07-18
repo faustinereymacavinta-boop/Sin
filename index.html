@@ -1,0 +1,352 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Moving Rainbow Background with Messages</title>
+<style>
+  /* Body with animated rainbow background */
+  body {
+    margin: 0;
+    height: 100vh;
+    font-family: 'Lora', serif;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+    background: linear-gradient(270deg, red, orange, yellow, green, blue, indigo, violet);
+    background-size: 1400% 1400%;
+    animation: rainbow 15s linear infinite;
+    overflow: hidden;
+  }
+
+  @keyframes rainbow {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+
+  /* Overlay prompt to request fullscreen */
+  #fullscreenPrompt {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0,0,0,0.8);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 9999;
+  }
+
+  #fullscreenPrompt button {
+    padding: 15px 30px;
+    font-size: 18px;
+    border: none;
+    border-radius: 8px;
+    cursor: pointer;
+    font-weight: bold;
+    background-color: #fff;
+    color: #000;
+    margin-top: 20px;
+  }
+
+  /* Navigation styles */
+  nav {
+    position: fixed;
+    top: 20px;
+    width: 100%;
+    display: flex;
+    justify-content: center;
+    gap: 15px;
+    z-index: 2;
+  }
+
+  nav a {
+    text-decoration: none;
+    color: #fff;
+    background-color: rgba(0, 0, 0, 0.3);
+    padding: 10px 20px;
+    border-radius: 5px;
+    font-weight: bold;
+    font-size: 16px;
+    cursor: pointer;
+    transition: background-color 0.3s;
+  }
+
+  nav a:hover {
+    background-color: rgba(0, 0, 0, 0.6);
+  }
+
+  /* Content container styles */
+  #content {
+    position: relative;
+    z-index: 1;
+    margin-top: 80px;
+    max-width: 600px;
+    width: 90%;
+    background-color: rgba(0, 0, 0, 0.3);
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  /* Larger text for paragraph */
+  #content p {
+    font-size: 1.8em;
+    line-height: 1.5;
+  }
+
+  /* Message overlay styles */
+  #message {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    font-size: 3em;
+    color: white;
+    background-color: rgba(0,0,0,0.5);
+    padding: 20px 40px;
+    border-radius: 10px;
+    opacity: 0;
+    transition: opacity 1s;
+    pointer-events: none;
+    z-index: 3;
+  }
+
+  /* Show message */
+  #message.show {
+    opacity: 1;
+  }
+
+  /* Style for user input section */
+  #userInputSection {
+    margin-top: 20px;
+  }
+
+  #userInputSection input {
+    padding: 10px;
+    font-size: 1em;
+    border-radius: 5px;
+    border: 1px solid #ccc;
+    width: 70%;
+    max-width: 300px;
+  }
+
+  #userInputSection button {
+    padding: 10px 20px;
+    font-size: 1em;
+    border-radius: 5px;
+    border: none;
+    background-color: #fff;
+    color: #000;
+    cursor: pointer;
+    margin-left: 10px;
+  }
+
+  #userInputSection button:hover {
+    background-color: #ddd;
+  }
+</style>
+</head>
+<body>
+
+<!-- Fullscreen prompt overlay -->
+<div id="fullscreenPrompt">
+  <h2>Click the button below to enter fullscreen mode</h2>
+  <button id="startFullscreen">Go Fullscreen</button>
+</div>
+
+<!-- Navigation links -->
+<nav>
+  <a href="#" id="homeLink">Home</a>
+  <a href="#" id="welcomeLink">Go to Welcome Page</a>
+  <a href="#" id="encourageLink">Encouragement</a>
+</nav>
+
+<!-- Content area -->
+<div id="content">
+  <h1>Welcome to my website</h1>
+  <p>
+    Hey there! Welcome to my little corner of the internet. This is a space where I share my thoughts, dreams, and stories. Feel free to look around, imagine new things, and see what makes me happy. I hope you enjoy your time here and find something special along the way.
+  </p>
+  <!-- User input section -->
+  <div id="userInputSection">
+    <label for="visitorInput">Share something with us:</label><br />
+    <input type="text" id="visitorInput" placeholder="Type your message here" />
+    <button id="submitInput">Submit</button>
+  </div>
+  <!-- Placeholder for displaying visitor message or log -->
+  <div id="visitorMessage" style="margin-top:20px; font-size:1.5em; color:#fff;"></div>
+</div>
+
+<!-- Message that appears after a delay -->
+<div id="message">Good luck with life</div>
+
+<script>
+  // Initialize messageLog from localStorage
+  const messageLogKey = 'visitorMessageLog';
+  let messageLog = [];
+  const storedLog = localStorage.getItem(messageLogKey);
+  if (storedLog) {
+    try {
+      messageLog = JSON.parse(storedLog);
+    } catch (e) {
+      messageLog = [];
+    }
+  }
+
+  // Show the "Good luck" message after 3 seconds
+  setTimeout(() => {
+    const message = document.getElementById('message');
+    message.classList.add('show');
+
+    // Hide after 4 seconds
+    setTimeout(() => {
+      message.classList.remove('show');
+    }, 4000);
+  }, 3000);
+
+  // Handle user input
+  function handleUserInput() {
+    const inputField = document.getElementById('visitorInput');
+    const messageDiv = document.getElementById('visitorMessage');
+    const userText = inputField.value.trim();
+
+    if (userText !== "") {
+      if (userText.toLowerCase() === "hell yuh") {
+        // Show entire message log
+        if (messageLog.length === 0) {
+          messageDiv.innerHTML = "No messages yet.";
+        } else {
+          messageDiv.innerHTML = "<strong>Message Log:</strong><br />" + messageLog.join("<br />");
+        }
+      } else {
+        // Show what they said
+        messageDiv.textContent = `You said: "${userText}"`;
+        // Add this message to the log
+        messageLog.push(`"${userText}"`);
+        // Save the updated log to localStorage
+        localStorage.setItem(messageLogKey, JSON.stringify(messageLog));
+      }
+      inputField.value = "";
+    } else {
+      messageDiv.textContent = "Please type something!";
+    }
+  }
+
+  document.getElementById('submitInput').addEventListener('click', handleUserInput);
+  document.getElementById('visitorInput').addEventListener('keydown', function(e) {
+    if (e.key === 'Enter') {
+      handleUserInput();
+    }
+  });
+
+  // Navigation handlers
+  const contentDiv = document.getElementById('content');
+
+  document.getElementById('homeLink').addEventListener('click', function(e) {
+    e.preventDefault();
+    loadMainContent();
+  });
+
+  document.getElementById('welcomeLink').addEventListener('click', function(e) {
+    e.preventDefault();
+    loadWelcomeContent();
+  });
+
+  document.getElementById('encourageLink').addEventListener('click', function(e) {
+    e.preventDefault();
+    loadEncourageContent();
+  });
+
+  function loadMainContent() {
+    contentDiv.innerHTML = `
+      <h1>Welcome to my website</h1>
+      <p>
+        Hey there! Welcome to my little corner of the internet. This is a space where I share my thoughts, dreams, and stories. Feel free to look around, imagine new things, and see what makes me happy. I hope you enjoy your time here and find something special along the way.
+      </p>
+      <div id="userInputSection">
+        <label for="visitorInput">Share something with us:</label><br />
+        <input type="text" id="visitorInput" placeholder="Type your message here" />
+        <button id="submitInput">Submit</button>
+      </div>
+      <div id="visitorMessage" style="margin-top:20px; font-size:1.5em; color:#fff;"></div>
+    `;
+    attachInputHandler();
+  }
+
+  function loadWelcomeContent() {
+    contentDiv.innerHTML = `
+      <h1>Welcome to my world</h1>
+      <p>
+        Hello! This is a special place where I share my thoughts and dreams. Feel free to leave a message or just say hi. I hope you find this space warm and welcoming, just like a cozy corner where stories are shared and smiles are made.
+      </p>
+      <div id="userInputSection">
+        <label for="visitorInput">Share something with us:</label><br />
+        <input type="text" id="visitorInput" placeholder="Type your message here" />
+        <button id="submitInput">Submit</button>
+      </div>
+      <div id="visitorMessage" style="margin-top:20px; font-size:1.5em; color:#fff;"></div>
+    `;
+    attachInputHandler();
+  }
+
+  function loadEncourageContent() {
+    contentDiv.innerHTML = `
+      <h1>Keep Going, You're Doing Great</h1>
+      <p>
+        Hey! Just a little reminder: you're stronger than you think. Life can be tough sometimes, but every day is a new chance to grow and shine. Keep believing in yourself, take small steps, and remember that every effort counts. You're doing better than you realize, and I believe in you. Keep moving forward—you've got this!
+      </p>
+      <div id="userInputSection">
+        <label for="visitorInput">Share something with us:</label><br />
+        <input type="text" id="visitorInput" placeholder="Type your message here" />
+        <button id="submitInput">Submit</button>
+      </div>
+      <div id="visitorMessage" style="margin-top:20px; font-size:1.5em; color:#fff;"></div>
+    `;
+    attachInputHandler();
+  }
+
+  function attachInputHandler() {
+    const submitBtn = document.getElementById('submitInput');
+    if (submitBtn) {
+      submitBtn.addEventListener('click', handleUserInput);
+    }
+    const inputField = document.getElementById('visitorInput');
+    if (inputField) {
+      inputField.addEventListener('keydown', function(e) {
+        if (e.key === 'Enter') {
+          handleUserInput();
+        }
+      });
+    }
+  }
+
+  // Fullscreen mode
+  const promptDiv = document.getElementById('fullscreenPrompt');
+  const startBtn = document.getElementById('startFullscreen');
+
+  startBtn.addEventListener('click', () => {
+    if (document.documentElement.requestFullscreen) {
+      document.documentElement.requestFullscreen();
+    } else if (document.documentElement.webkitRequestFullscreen) {
+      document.documentElement.webkitRequestFullscreen();
+    } else if (document.documentElement.msRequestFullscreen) {
+      document.documentElement.msRequestFullscreen();
+    }
+    promptDiv.style.display = 'none';
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    if (!document.fullscreenElement) {
+      promptDiv.style.display = 'flex';
+    }
+  });
+</script>
+</body>
+</html>
